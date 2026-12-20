@@ -22,12 +22,15 @@ Run `npm test` for offline tests. Use `node scripts/inquire.js --inspect URL` fo
 | --- | --- | --- |
 | [Mixed platforms](live-results-6.md) | 2/10 | Burien Toyota and California Chrysler confirmed. Other sites blocked access, lacked a usable form or returned no receipt. |
 | [Checked forms](live-results-7.md) | 9/10 | Nine sites returned HTTP 200 and displayed a new acknowledgement. Toyota Marin timed out after dispatch. |
+| [Fixed third group](live-results-8.md) | 4/10 | Six inquiries went out. Four sites acknowledged receipt, one returned HTTP 401 and one timed out after dispatch. Four sites had no sales dispatch. |
 
 Longhorn Nissan, Umansky Chevrolet, Elk Grove Toyota, Shottenkirk Toyota of Quincy, St. Cloud Toyota and four Gregg Young stores confirmed in the second group. The [dealer list](live-results-7.md) links each location and vehicle.
 
 The second group passed two read-only checks before selection and covered two providers. Four sites belong to Gregg Young. These results do not predict performance on an independently selected set.
 
-[Per-site evidence](live-results-7.json) includes vehicle URLs, VINs, UTC times and receipt text. [Testing history](TESTING.md) covers earlier groups, limitations and optional flags.
+The third group used ten different sites selected before form inspection. All four receipts came from Dealer Alchemist sites with default settings. The sample fell short of the five-receipt target. No dealer was replaced and no inquiry was repeated.
+
+The [second group log](live-results-7.json) and [third group log](live-results-8.json) include vehicle URLs, VINs, UTC times and receipt text. [Testing history](TESTING.md) covers earlier groups, limitations and optional flags.
 
 ## Troubleshooting empty inventory pages
 

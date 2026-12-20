@@ -1,0 +1,540 @@
+{
+  "scope": "Third group of the README. Fixed before form inspection. Prior public inventory links informed selection. Distinct domains with no prior live runs. No substitutions.",
+  "selected": "2026-12-20T16:08:12.955Z",
+  "started": "2026-12-20T16:16:42.519Z",
+  "closed": "2026-12-20T16:34:43.788Z",
+  "priceDialogCommit": "98370d383afb86a2e2f769d6ba70081b111b440b",
+  "followupCommit": "922e082263e3411d17faf57ef63e4c90deb07d3a",
+  "sourceCommit": "d03188c230f5d8c6607268d0d045d5223fd7c09c",
+  "inspectionBaseline": "2d1275bde40307229da86032e6bdd3eca5b6e9a1",
+  "totals": {
+    "sites": 10,
+    "attempted": 6,
+    "confirmed": 4,
+    "confirmedWithoutOptionalFlags": 4,
+    "unconfirmedAfterDispatch": 2,
+    "notSent": 4,
+    "HTTP401": 1,
+    "duplicateDomains": 0,
+    "overlapWithPrevious": 0,
+    "target": 5,
+    "goalMet": false
+  },
+  "results": [
+    {
+      "name": "Berge Toyota",
+      "homepage": "https://www.bergetoyota.com/",
+      "platform": "Dealer Alchemist",
+      "baseline": "formFound",
+      "allowContact": false,
+      "started": "2026-12-20T16:16:42.707Z",
+      "finished": "2026-12-20T16:16:49.323Z",
+      "stage": "receipt",
+      "status": "confirmed",
+      "code": "thanks",
+      "documentHTTP": null,
+      "inventory": "https://www.bergetoyota.com/new-vehicles/",
+      "details": "https://www.bergetoyota.com/vehicle/New/2026/Toyota/Tundra/5TFNA5DB3TX433965/",
+      "vehicle": "New 2026 Toyota Tundra Platinum CrewMax 5.5-Ft.",
+      "vin": "5TFNA5DB3TX433965",
+      "setupRequests": 0,
+      "skippedListings": [],
+      "deniedHTTP": null,
+      "submitted": true,
+      "salesHTTP": 200,
+      "sentAt": "2026-12-20T16:16:48.357Z",
+      "respondedAt": "2026-12-20T16:16:49.168Z",
+      "confirmed": true,
+      "receiptRule": "thanks",
+      "evidence": "Thank you for your request",
+      "outcome": "“Thank you for your request”",
+      "inspectionHistory": [
+        {
+          "checked": "2026-12-20T16:08:26.873Z",
+          "step": "form",
+          "code": "formFound",
+          "submitted": false
+        }
+      ]
+    },
+    {
+      "name": "Mauer Main Chevrolet",
+      "homepage": "https://www.mauermainchev.com/",
+      "platform": "Dealer Alchemist",
+      "baseline": "formFound",
+      "allowContact": false,
+      "started": "2026-12-20T16:16:49.328Z",
+      "finished": "2026-12-20T16:17:01.030Z",
+      "stage": "receipt",
+      "status": "confirmed",
+      "code": "thanks",
+      "documentHTTP": null,
+      "inventory": "https://www.mauermainchev.com/new-vehicles/",
+      "details": "https://www.mauermainchev.com/vehicle/New/2026/Chevrolet/Blazer/3GNKBHR46TS191144/",
+      "vehicle": "New 2026 Chevrolet Blazer LT",
+      "vin": "3GNKBHR46TS191144",
+      "setupRequests": 0,
+      "skippedListings": [],
+      "deniedHTTP": null,
+      "submitted": true,
+      "salesHTTP": 200,
+      "sentAt": "2026-12-20T16:17:00.056Z",
+      "respondedAt": "2026-12-20T16:17:00.921Z",
+      "confirmed": true,
+      "receiptRule": "thanks",
+      "evidence": "Thank you for your request",
+      "outcome": "“Thank you for your request”",
+      "inspectionHistory": [
+        {
+          "checked": "2026-12-20T16:08:26.404Z",
+          "step": "form",
+          "code": "formFound",
+          "submitted": false
+        }
+      ]
+    },
+    {
+      "name": "Nissan of Redlands",
+      "homepage": "https://www.nissanofredlands.com/",
+      "platform": "Fox Dealer",
+      "baseline": "noForm",
+      "allowContact": false,
+      "started": "2026-12-20T16:17:01.035Z",
+      "finished": "2026-12-20T16:17:28.542Z",
+      "stage": "form",
+      "status": "not_sent",
+      "code": "noForm",
+      "documentHTTP": 200,
+      "inventory": "https://www.nissanofredlands.com/inventory/new/",
+      "details": "https://www.nissanofredlands.com/inventory/New-2026-Nissan-Kicks-S-3N8AP6BEXTL346354/",
+      "vehicle": "New 2026 Nissan Kicks FWD S For Sale in Redlands",
+      "vin": "3N8AP6BEXTL346354",
+      "setupRequests": 0,
+      "skippedListings": [
+        {
+          "vin": "3N1AB9BVXVY261177",
+          "reason": "noForm"
+        }
+      ],
+      "deniedHTTP": null,
+      "submitted": false,
+      "salesHTTP": null,
+      "sentAt": null,
+      "respondedAt": null,
+      "confirmed": false,
+      "receiptRule": null,
+      "evidence": null,
+      "outcome": "No usable vehicle inquiry form",
+      "inspectionHistory": [
+        {
+          "checked": "2026-12-20T16:09:02.132Z",
+          "step": "form",
+          "code": "noForm",
+          "submitted": false
+        },
+        {
+          "checked": "2026-12-20T16:10:47.037Z",
+          "step": "form",
+          "code": "noForm",
+          "submitted": false
+        },
+        {
+          "checked": "2026-12-20T16:12:03.509Z",
+          "step": "form",
+          "code": "noForm",
+          "submitted": false
+        },
+        {
+          "checked": "2026-12-20T16:19:55.494Z",
+          "step": "form",
+          "code": "noForm",
+          "submitted": false
+        },
+        {
+          "checked": "2026-12-20T16:21:24.378Z",
+          "step": "form",
+          "code": "noForm",
+          "submitted": false
+        },
+        {
+          "checked": "2026-12-20T16:22:26.231Z",
+          "step": "form",
+          "code": "noForm",
+          "submitted": false
+        },
+        {
+          "checked": "2026-12-20T16:26:51.013Z",
+          "step": "form",
+          "code": "noForm",
+          "submitted": false
+        }
+      ]
+    },
+    {
+      "name": "Banister Ford of Marlow Heights",
+      "homepage": "https://www.banisterfordofmarlowheights.com/",
+      "platform": "Dealer Alchemist",
+      "baseline": "formFound",
+      "allowContact": false,
+      "started": "2026-12-20T16:17:28.546Z",
+      "finished": "2026-12-20T16:17:37.936Z",
+      "stage": "receipt",
+      "status": "confirmed",
+      "code": "thanks",
+      "documentHTTP": null,
+      "inventory": "https://www.banisterfordofmarlowheights.com/new-vehicles/",
+      "details": "https://www.banisterfordofmarlowheights.com/vehicle/New/2026/Ford/Mustang-Mach-E/3FMTK3SU6TMA04964/",
+      "vehicle": "New 2026 Ford Mustang Mach-E Premium",
+      "vin": "3FMTK3SU6TMA04964",
+      "setupRequests": 0,
+      "skippedListings": [],
+      "deniedHTTP": null,
+      "submitted": true,
+      "salesHTTP": 200,
+      "sentAt": "2026-12-20T16:17:37.203Z",
+      "respondedAt": "2026-12-20T16:17:37.838Z",
+      "confirmed": true,
+      "receiptRule": "thanks",
+      "evidence": "Thank you for your request",
+      "outcome": "“Thank you for your request”",
+      "inspectionHistory": [
+        {
+          "checked": "2026-12-20T16:08:35.538Z",
+          "step": "form",
+          "code": "formFound",
+          "submitted": false
+        }
+      ]
+    },
+    {
+      "name": "LeadCar Toyota Monroe",
+      "homepage": "https://www.leadcartoyotamonroe.com/",
+      "platform": "Dealer Alchemist",
+      "baseline": "formFound",
+      "allowContact": false,
+      "started": "2026-12-20T16:17:37.939Z",
+      "finished": "2026-12-20T16:17:44.583Z",
+      "stage": "receipt",
+      "status": "confirmed",
+      "code": "thanks",
+      "documentHTTP": null,
+      "inventory": "https://www.leadcartoyotamonroe.com/new-vehicles/",
+      "details": "https://www.leadcartoyotamonroe.com/vehicle/New/2026/Toyota/Tundra/5TFWA5DB5TX406822/",
+      "vehicle": "New 2026 Toyota Tundra SR5 Crewmax 5.5-Ft.",
+      "vin": "5TFWA5DB5TX406822",
+      "setupRequests": 0,
+      "skippedListings": [],
+      "deniedHTTP": null,
+      "submitted": true,
+      "salesHTTP": 200,
+      "sentAt": "2026-12-20T16:17:43.341Z",
+      "respondedAt": "2026-12-20T16:17:44.471Z",
+      "confirmed": true,
+      "receiptRule": "thanks",
+      "evidence": "Thank you for your request",
+      "outcome": "“Thank you for your request”",
+      "inspectionHistory": [
+        {
+          "checked": "2026-12-20T16:09:12.915Z",
+          "step": "form",
+          "code": "formFound",
+          "submitted": false
+        }
+      ]
+    },
+    {
+      "name": "Acura of Springfield",
+      "homepage": "https://www.acuraofspringfield.com/",
+      "platform": "Unattributed",
+      "baseline": "access",
+      "allowContact": true,
+      "started": "2026-12-20T16:34:02.130Z",
+      "finished": "2026-12-20T16:34:43.788Z",
+      "stage": "receipt",
+      "status": "not_sent",
+      "code": "noDispatch",
+      "documentHTTP": 200,
+      "inventory": "https://www.acuraofspringfield.com/new-inventory/",
+      "details": "https://www.acuraofspringfield.com/2026/Acura/Integra/19UDE4G72TA028167/",
+      "vehicle": "New 2026 Acura Integra A-Spec Tech Package",
+      "vin": "19UDE4G72TA028167",
+      "setupRequests": 0,
+      "skippedListings": [],
+      "deniedHTTP": null,
+      "submitted": false,
+      "salesHTTP": null,
+      "sentAt": null,
+      "respondedAt": null,
+      "confirmed": false,
+      "receiptRule": null,
+      "evidence": null,
+      "firstVisit": {
+        "started": "2026-12-20T16:17:44.587Z",
+        "finished": "2026-12-20T16:17:44.587Z",
+        "code": "access",
+        "submitted": false,
+        "stage": "detail",
+        "skipped": true
+      },
+      "outcome": "No verified sales dispatch after the click",
+      "inspectionHistory": [
+        {
+          "checked": "2026-12-20T16:09:07.368Z",
+          "step": "detail",
+          "code": "access",
+          "submitted": false
+        },
+        {
+          "checked": "2026-12-20T16:27:52.745Z",
+          "step": "form",
+          "code": "noForm",
+          "submitted": false,
+          "detailHTTP": 200
+        },
+        {
+          "checked": "2026-12-20T16:28:38.469Z",
+          "step": "form",
+          "code": "noForm",
+          "submitted": false,
+          "detailHTTP": 200
+        },
+        {
+          "checked": "2026-12-20T16:29:11.722Z",
+          "step": "form",
+          "code": "noForm",
+          "submitted": false,
+          "detailHTTP": 200
+        },
+        {
+          "checked": "2026-12-20T16:30:41.067Z",
+          "step": "form",
+          "code": "vehicle",
+          "submitted": false,
+          "detailHTTP": 200
+        },
+        {
+          "checked": "2026-12-20T16:31:27.728Z",
+          "step": "form",
+          "code": "vehicle",
+          "submitted": false,
+          "detailHTTP": 200
+        },
+        {
+          "checked": "2026-12-20T16:32:16.308Z",
+          "step": "form",
+          "code": "fields",
+          "submitted": false,
+          "detailHTTP": 200
+        },
+        {
+          "checked": "2026-12-20T16:32:39.900Z",
+          "step": "form",
+          "code": "fields",
+          "submitted": false,
+          "detailHTTP": 200
+        },
+        {
+          "checked": "2026-12-20T16:33:45.266Z",
+          "step": "form",
+          "code": "formFound",
+          "submitted": false,
+          "detailHTTP": 200
+        }
+      ]
+    },
+    {
+      "name": "Toyota Sunnyvale",
+      "homepage": "https://www.toyotasunnyvale.com/",
+      "platform": "Dealer Alchemist",
+      "baseline": "noForm",
+      "allowContact": true,
+      "started": "2026-12-20T16:24:59.343Z",
+      "finished": "2026-12-20T16:25:14.822Z",
+      "stage": "receipt",
+      "status": "blocked",
+      "code": "unsafe",
+      "documentHTTP": 200,
+      "inventory": "https://www.toyotasunnyvale.com/new-vehicles/",
+      "details": "https://www.toyotasunnyvale.com/vehicle/New/2026/Toyota/Tundra-i-FORCE-MAX/5TFNC5DB3TX142859/",
+      "vehicle": "New 2026 Toyota Tundra i-FORCE MAX Platinum CrewMax 5.5-Ft.",
+      "vin": "5TFNC5DB3TX142859",
+      "setupRequests": 0,
+      "skippedListings": [],
+      "deniedHTTP": null,
+      "submitted": false,
+      "salesHTTP": null,
+      "sentAt": null,
+      "respondedAt": null,
+      "confirmed": false,
+      "receiptRule": null,
+      "evidence": null,
+      "firstVisit": {
+        "started": "2026-12-20T16:17:44.588Z",
+        "finished": "2026-12-20T16:18:08.468Z",
+        "code": "noForm",
+        "submitted": false,
+        "stage": "form",
+        "skipped": false
+      },
+      "outcome": "The local safety check stopped dispatch",
+      "inspectionHistory": [
+        {
+          "checked": "2026-12-20T16:09:30.890Z",
+          "step": "form",
+          "code": "noForm",
+          "submitted": false
+        },
+        {
+          "checked": "2026-12-20T16:10:31.439Z",
+          "step": "form",
+          "code": "noForm",
+          "submitted": false
+        },
+        {
+          "checked": "2026-12-20T16:19:53.161Z",
+          "step": "form",
+          "code": "noForm",
+          "submitted": false
+        },
+        {
+          "checked": "2026-12-20T16:21:17.133Z",
+          "step": "form",
+          "code": "consent",
+          "submitted": false
+        },
+        {
+          "checked": "2026-12-20T16:22:12.200Z",
+          "step": "form",
+          "code": "formFound",
+          "submitted": false
+        }
+      ]
+    },
+    {
+      "name": "Mercedes-Benz of Eugene",
+      "homepage": "https://www.mbeugene.com/",
+      "platform": "Dealer Alchemist",
+      "baseline": "consent",
+      "allowContact": true,
+      "started": "2026-12-20T16:18:08.481Z",
+      "finished": "2026-12-20T16:18:14.813Z",
+      "stage": "receipt",
+      "status": "blocked",
+      "code": "unsafe",
+      "documentHTTP": 200,
+      "inventory": "https://www.mbeugene.com/new-vehicles/",
+      "details": "https://www.mbeugene.com/vehicle/New/2026/Mercedes-benz/GLS/4JGFF8FE3TB535225/",
+      "vehicle": "New 2026 Mercedes-benz GLS GLS 580",
+      "vin": "4JGFF8FE3TB535225",
+      "setupRequests": 0,
+      "skippedListings": [],
+      "deniedHTTP": null,
+      "submitted": false,
+      "salesHTTP": null,
+      "sentAt": null,
+      "respondedAt": null,
+      "confirmed": false,
+      "receiptRule": null,
+      "evidence": null,
+      "outcome": "The local safety check stopped dispatch",
+      "inspectionHistory": [
+        {
+          "checked": "2026-12-20T16:09:20.964Z",
+          "step": "form",
+          "code": "consent",
+          "submitted": false
+        },
+        {
+          "checked": "2026-12-20T16:10:11.395Z",
+          "step": "form",
+          "code": "formFound",
+          "submitted": false
+        }
+      ]
+    },
+    {
+      "name": "Northwood Hyundai",
+      "homepage": "https://www.northwoodhyundai.com/",
+      "platform": "DealerOn",
+      "baseline": "consent",
+      "allowContact": true,
+      "started": "2026-12-20T16:18:14.817Z",
+      "finished": "2026-12-20T16:18:21.482Z",
+      "stage": "receipt",
+      "status": "unconfirmed",
+      "code": "access",
+      "documentHTTP": null,
+      "inventory": "https://www.northwoodhyundai.com/searchnew.aspx",
+      "details": "https://www.northwoodhyundai.com/new-Eureka-2026-Hyundai-Venue-SE-KMHRB8A38TU446091",
+      "vehicle": "2026 Hyundai VENUE SE Eureka CA | Northwood Hyundai KMHRB8A38TU446091",
+      "vin": "KMHRB8A38TU446091",
+      "setupRequests": 0,
+      "skippedListings": [],
+      "deniedHTTP": 401,
+      "submitted": true,
+      "salesHTTP": 401,
+      "sentAt": "2026-12-20T16:18:21.278Z",
+      "respondedAt": "2026-12-20T16:18:21.459Z",
+      "confirmed": false,
+      "receiptRule": null,
+      "evidence": null,
+      "outcome": "Access refused (HTTP 401)",
+      "inspectionHistory": [
+        {
+          "checked": "2026-12-20T16:09:38.022Z",
+          "step": "form",
+          "code": "consent",
+          "submitted": false
+        },
+        {
+          "checked": "2026-12-20T16:10:15.501Z",
+          "step": "form",
+          "code": "timeout",
+          "submitted": false
+        },
+        {
+          "checked": "2026-12-20T16:11:46.521Z",
+          "step": "form",
+          "code": "timeout",
+          "submitted": false
+        }
+      ]
+    },
+    {
+      "name": "Toyota of DeKalb",
+      "homepage": "https://www.dekalbtoyota.com/",
+      "platform": "Dealer Alchemist",
+      "baseline": "formFound",
+      "allowContact": false,
+      "started": "2026-12-20T16:18:21.484Z",
+      "finished": "2026-12-20T16:18:48.385Z",
+      "stage": "receipt",
+      "status": "unconfirmed",
+      "code": "timeout",
+      "documentHTTP": null,
+      "inventory": "https://www.dekalbtoyota.com/new-vehicles/",
+      "details": "https://www.dekalbtoyota.com/vehicle/New/2026/Toyota/Tundra-i-FORCE-MAX/5TFPC5DB3TX144992/",
+      "vehicle": "New 2026 Toyota Tundra i-FORCE MAX TRD Pro CrewMax 5.5-Ft.",
+      "vin": "5TFPC5DB3TX144992",
+      "setupRequests": 0,
+      "skippedListings": [],
+      "deniedHTTP": null,
+      "submitted": true,
+      "salesHTTP": null,
+      "sentAt": "2026-12-20T16:18:27.180Z",
+      "respondedAt": null,
+      "confirmed": false,
+      "receiptRule": null,
+      "evidence": null,
+      "outcome": "Timeout after dispatch, delivery unknown",
+      "inspectionHistory": [
+        {
+          "checked": "2026-12-20T16:09:39.530Z",
+          "step": "form",
+          "code": "formFound",
+          "submitted": false
+        }
+      ]
+    }
+  ]
+}

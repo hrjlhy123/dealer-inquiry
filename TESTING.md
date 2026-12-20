@@ -42,6 +42,16 @@ Offline tests cover initialization, failed initialization, delayed dialogs, dupl
 
 ## Live results
 
+### Fixed third group in the README, December 20, 2026
+
+**Four of ten sites confirmed receipt.** The ten domains were selected from historical inventory links before form inspection. None appeared in the earlier 45 sites. Seven use Dealer Alchemist, which accounted for all four receipts. All four used default settings. This group missed the five-receipt target.
+
+Six sites had one sales dispatch each. Northwood Hyundai returned HTTP 401. Toyota of DeKalb timed out after dispatch. Both remain unconfirmed. The other four sites had no sales dispatch. No dealer was replaced or sent a second inquiry. See the [report](live-results-8.md) and [structured log](live-results-8.json).
+
+For a standalone vehicle price dialog, `--allow-contact` also covers the recognized notice about the dealer collecting the supplied contact details. The tool checks that the dialog still belongs to the same VIN, chooses email and stops on separate agreements or validation errors. The website must still return a successful response and display a new acknowledgement.
+
+### Checked forms
+
 **Checked forms, December 20, 2026 • 9 confirmed receipts out of 10.** Each site received one submission attempt. Nine sites returned HTTP 200 and displayed a new acknowledgement. Toyota Marin timed out after dispatch. Its delivery status is unknown and it was never retried. No site returned HTTP 401 in this group.
 
 The ten sites passed two read-only checks before selection. Six use Dealer Alchemist and four use Overfuel. The four Overfuel dealerships belong to Gregg Young. This group met the five-receipt threshold on a selected sample. The evaluator chooses an independent sample. See the [per-site results](live-results-7.md) and [timestamps and evidence](live-results-7.json). Avoid sending further tests to these sites. The archive excludes local duplicate-prevention records.
