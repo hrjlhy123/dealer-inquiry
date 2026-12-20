@@ -1,6 +1,6 @@
 import test,{before,after} from 'node:test'
 import assert from 'node:assert/strict'
-import {launchInquiryBrowser,performInquiry} from '../scripts/inquiry-engine.js'
+import {launchInquiryBrowser,performInquiry,sameVehiclePage} from '../scripts/inquiry-engine.js'
 import {inquiryUpdateNotice,matchesVehiclePrompt} from '../scripts/inquiry-form.js'
 
 const vin='1FTFW3L53RKD71219'
@@ -32,6 +32,61 @@ async function run(platform,body,opts={}){
 test('a different VIN on a form stops entry even when year and model match',()=>{
   assert(matchesVehiclePrompt('VIN: '+vin,{vin}))
   assert(!matchesVehiclePrompt('VIN: '+alternate,{vin}))
+})
+const collection='By clicking "Submit", you consent to your personal information being collected by this Dealer in accordance with its privacy policy.'
+test('only the price dialog may add a contact title to the same VIN path',()=>{
+  const initial=website+'/2026/Ford/'+vin+'/'
+  const url=initial+'?title=Unlock%20Price#contact'
+  const matches=(current,priceDialog=true)=>sameVehiclePage(initial,current,{vin},{priceDialog})
+  assert.ok(matches(url))
+  assert.ok(!matches(url,false))
+  assert.ok(!matches(url.replace('lot.','another.')))
+  assert.ok(!matches(url.replace(vin,alternate)))
+  assert.ok(!matches(url.replace('Price#','Price&vin='+alternate+'#')))
+  assert.ok(!matches(url.replace('Unlock%20Price','Trade')))
+  assert.ok(!matches(url.replace('#contact','#other')))
+})
+function dialog(copy=collection,title='Unlock Price'){
+  return `<div class="NewVDP"><div class="modal-module--modal-wrap--example">
+    <div>${title}</div><div class="contact-formCont">${contact}
+    <select name="contact_preference"><option>Phone Call</option><option>Email</option></select>
+    <p>${copy}</p><button class="contact-button">SUBMIT</button></div></div></div>
+    <script>document.querySelector('.contact-button').onclick=async()=>{
+      const data=new URLSearchParams([...document.querySelectorAll('input,textarea,select')].map(n=>[n.name,n.value]))
+      const res=await fetch('/ask',{method:'POST',body:data})
+      document.body.innerText=await res.text()
+    }</script>`
+}
+test('a vehicle price dialog without a form sends the VIN and prefers email with permission',async()=>{
+  const {r,posts}=await run('Example',dialog(),{allowContact:true})
+  assert.equal(r.confirmed,true,JSON.stringify(r))
+  assert.equal(posts.length,1)
+  assert.equal(posts[0][1].get('contact_preference'),'Email')
+  assert.ok(posts[0][1].get('comment').includes(vin))
+})
+test('a vehicle price dialog requires permission and stops on extra agreements',async()=>{
+  for(const [copy,allowContact] of [[collection,false],['I agree to the terms. '+collection,true]]){
+    const {r,posts}=await run('Example',dialog(copy),{allowContact})
+    assert.equal(r.code,'consent')
+    assert.equal(posts.length,0)
+  }
+})
+test('a standalone phone mask preserves every digit and honors site errors',async()=>{
+  const masked=dialog().replace('name="phone"',`name="phoneNumber" pattern="[0-9]{3}-[0-9]{2}-[0-9]{3}"
+    oninput="this.value=this.value.replace(/\\D/g,'').replace(/(\\d{3})(\\d{3})(\\d{4})/,'($1) $2-$3')"`)
+  const {posts,r}=await run('Example',masked,{allowContact:true})
+  assert.equal(r.confirmed,true,JSON.stringify(r))
+  assert.equal(posts[0][1].get('phoneNumber'),'(847) 654-3210')
+  for(const attr of ['aria-invalid="true"','onblur="this.setCustomValidity(\'Check number\')"']){
+    const blocked=await run('Example',masked.replace('type="tel"','type="tel" '+attr),{allowContact:true})
+    assert.equal(blocked.r.code,'fields')
+    assert.equal(blocked.posts.length,0)
+  }
+})
+test('a test drive dialog with the same fields cannot send a price inquiry',async()=>{
+  const {r,posts}=await run('Example',dialog(collection,'Schedule Test Drive'),{allowContact:true})
+  assert.equal(r.code,'noForm')
+  assert.equal(posts.length,0)
 })
 test('a spaced void link opens a vehicle question dialog without following other script links',async()=>{
   const body='<a href="javascript:doSomething()" onclick="document.body.replaceChildren()">Check Availability</a>'+

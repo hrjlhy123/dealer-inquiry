@@ -57,6 +57,16 @@ function identify(detail,chosen,mode) {
 
 export const performInquiry=(payload,options)=>runInquiry(payload,options,false)
 
+// A price dialog can add its own title and fragment to the current VIN page.
+export function sameVehiclePage(initial,current,car,form){
+  if(current.split('#')[0]===initial.split('#')[0])return true
+  if(!form.priceDialog||!car.vin)return false
+  const before=new URL(initial),after=new URL(current)
+  return !before.search && before.origin===after.origin && before.pathname===after.pathname &&
+    before.pathname.split('/').filter(Boolean).at(-1)?.toUpperCase()===car.vin &&
+    after.hash==='#contact' && [...after.searchParams].length===1 && after.searchParams.get('title')==='Unlock Price'
+}
+
 // The example builder has no submission path. Disconnect the page before
 // testing field compatibility so form input cannot trigger a network request.
 export function inspectInquiry(website,options){
@@ -198,7 +208,7 @@ async function runInquiry(payload,{browser,send,update=()=>{},receiptMs=25000,se
       }
     }
     await guard.finishSetup()
-    if(page.url().split('#')[0]!==detail.url.split('#')[0]) failInquiry('vehicle')
+    if(!sameVehiclePage(detail.url,page.url(),car,form))failInquiry('vehicle')
     if(inspection){
       state.disconnected=true
       await context.setOffline(true)
@@ -212,6 +222,7 @@ async function runInquiry(payload,{browser,send,update=()=>{},receiptMs=25000,se
     if(state.blocked)failInquiry(state.blocked)
     const before=await checkPage(page)
     if(receipt(before)) failInquiry('priorReceipt')
+    if(!sameVehiclePage(detail.url,page.url(),car,form))failInquiry('vehicle')
     if(inspection){
       try { await button.click({trial:true,timeout:8500}) }
       catch(error){

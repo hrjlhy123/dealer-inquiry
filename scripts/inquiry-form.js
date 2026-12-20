@@ -14,6 +14,18 @@ const interest=/availability|request (?:a |the )?(?:price|quote|info)|(?:ask|con
 const action=/submit|send|request|ask|price|quote|inquir|availability|contact|^get information/i
 const challenge=/captcha|verify (?:you|that you) are (?:a )?human|security check|access denied|unusual traffic|just a moment|are you a robot|automated requests/i
 const lower=x=>x.toLowerCase().replace(/[^a-z0-9]/g,'')
+const priceDialog='.NewVDP [class*="modal-module--modal-wrap--"]'
+// A dealer can render a price dialog without a form element or dialog role.
+// Only accept the dealer's collection notice for this specific task. Do not
+// extend permission to policy agreements, checkboxes or additional notices.
+function needsPermission(text,form,allowContact){
+  if(!form.priceDialog)return requiresConsent(text,allowContact)
+  const copy=text.replace(/\s+/g,' ').trim()
+  if(!/^Unlock Price\b/i.test(copy))return true
+  const collection=/By clicking "Submit", you consent to your personal information being collected by this Dealer in accordance with its privacy policy\. SUBMIT$/i
+  return !allowContact || !collection.test(copy) ||
+    /agree|consent|marketing|arbitration|policy|terms|subscribe|authorize|permission|promotional/i.test(copy.replace(collection,''))
+}
 // A submit button can itself grant consent. An optional, unchecked
 // marketing box alone does not imply permission to check it.
 export function requiresConsent(text,allowContact=false) {
@@ -86,12 +98,17 @@ export async function dismissNotice(page){
 // Only visible sales forms on the selected detail page qualify. Do not
 // guess credit fields, check consent boxes or interact with challenges.
 async function findForm(page,profile,car) {
-  const roots=page.locator(['form,[role=form],dialog,[role=dialog],.modal-content,[data-lead-form],.lead-form',profile?.forms].filter(Boolean).join(','))
-  const models=await roots.evaluateAll((nodes,selector)=>{
+  const roots=page.locator(['form,[role=form],dialog,[role=dialog],.modal-content,[data-lead-form],.lead-form',profile?.forms,priceDialog].filter(Boolean).join(','))
+  const models=await roots.evaluateAll((nodes,{selector,priceDialog})=>{
     const visible=e=>e.checkVisibility({checkOpacity:true,checkVisibilityCSS:true}) &&
       !e.closest('[hidden],[inert],[aria-hidden="true"]') && e.getBoundingClientRect().width>1 && e.getBoundingClientRect().height>1
     return nodes.map((root,index)=>{
       if(root.tagName!=='FORM' && root.querySelector('form'))return null
+      const custom=root.matches(priceDialog)
+      if(custom && (!visible(root)||!/^Unlock Price\s/i.test(root.innerText.trim())||
+        root.querySelectorAll('.contact-formCont').length!==1 ||
+        root.querySelectorAll('.contact-formCont button.contact-button').length!==1 ||
+        root.querySelector('input[type=checkbox],input[type=radio],iframe,[role=checkbox]')))return null
       if(root.closest('.cta-module__leadForm-wrap.cta-module__panel:not(.cta-module__panel--is-active)'))return null
       const fields=[...root.querySelectorAll('input,textarea,select')].map((f,i)=>({
         i,type:f.type,tag:f.tagName,visible:visible(f),disabled:f.disabled,required:f.required || f.getAttribute('aria-required')==='true',
@@ -111,15 +128,17 @@ async function findForm(page,profile,car) {
       const preferred=!!selector && root.matches(selector)
       const modal=!!root.closest('dialog[open],[role=dialog],.modal.show,.modal.in')
       const id=/^[A-Za-z][\w-]*$/.test(root.id) && document.querySelectorAll('#'+root.id).length===1?root.id:''
-      return {index,id,fields,buttons,title,preferred,modal,vehicleText,challenge:[...root.querySelectorAll('iframe[src*="captcha"],.g-recaptcha,.h-captcha,.cf-turnstile')].some(visible)}
+      return {index,id,fields,buttons,title,preferred,modal:modal||custom,priceDialog:custom,vehicleText,challenge:[...root.querySelectorAll('iframe[src*="captcha"],.g-recaptcha,.h-captcha,.cf-turnstile')].some(visible)}
     }).filter(f=>f?.buttons.length && f.fields.length)
-  },profile?.forms||'')
+  },{selector:profile?.forms||'',priceDialog})
   const candidates=[]
   for (const model of models) {
     const {fields,title,buttons}=model
     if(otherPurpose.test(title) || fields.some(f=>f.type==='password'||f.type==='file')) continue
     for(const f of fields) f.kind=fieldKind(f)
     const kinds=new Set(fields.map(f=>f.kind))
+    if(model.priceDialog && (!car?.vin || !['first','last','email','phone','message'].every(k=>kinds.has(k)) ||
+      buttons.filter(b=>action.test(b.text)).length!==1 || !buttons.some(b=>/^submit$/i.test(b.text))))continue
     if(!kinds.has('email') && !kinds.has('phone')) continue
     if(!kinds.has('first')&&!kinds.has('name')&&!kinds.has('message')) continue
     const unlock=profile===profiles.Overfuel && /\bform_UnlockPrice\b/i.test(title) && kinds.has('email') && kinds.has('first')
@@ -226,7 +245,7 @@ export async function fillForm(page,form,job,item,dealerZip,allowContact=false,a
     return /marketing|receive|agree|consent|phone calls|messages|sms|terms|privacy/i.test(label)
   }))
   if(existingOptIn)failInquiry('consent')
-  if(requiresConsent(await form.root.innerText(),allowContact))failInquiry('consent')
+  if(needsPermission(await form.root.innerText(),form,allowContact))failInquiry('consent')
   const {first,last,email,phone}=job.contact
   const zip=job.mode==='auto'?dealerZip:job.contact.zip
   const values={first,last,email,phone,zip,name:first+' '+last,message:messageFor(job,item)}
@@ -257,6 +276,13 @@ export async function fillForm(page,form,job,item,dealerZip,allowContact=false,a
     }
     const input=form.root.locator('input,textarea,select').nth(field.i)
     if(field.tag==='SELECT'){
+      if(form.priceDialog){
+        if(await input.getAttribute('name')!=='contact_preference')failInquiry('fields')
+        const emailOption=input.locator('option').filter({hasText:/^\s*email\s*$/i})
+        if(await emailOption.count()!==1)failInquiry('fields')
+        await input.selectOption({label:(await emailOption.innerText()).trim()})
+        continue
+      }
       if(required&&!selected){
         const choices=await input.locator('option').evaluateAll(opts=>opts.map(o=>({text:o.text.trim(),value:o.value})))
         const choice=choices.find(o=>o.value && /^(email|e-mail|sales|new vehicle sales|internet sales|price quote)$/i.test(o.text))
@@ -278,7 +304,7 @@ export async function fillForm(page,form,job,item,dealerZip,allowContact=false,a
     lastInput=input
     if(kind==='phone') {
       // Some native patterns accept only digits. Keep the number unchanged.
-      if(await input.evaluate(n=>n.validity.patternMismatch))await input.fill(digits)
+      if(await input.evaluate(n=>n.validity.patternMismatch && !!n.form))await input.fill(digits)
       if(!await matchesPhone(input)){
         await input.fill('')
         await input.pressSequentially(digits)
@@ -297,13 +323,25 @@ export async function fillForm(page,form,job,item,dealerZip,allowContact=false,a
     if(Date.now()>=deadline)failInquiry('fields')
     await page.waitForTimeout(100)
   }
-  const valid=await form.root.evaluate((root,allowed)=>{
+  const valid=await form.root.evaluate((root,{allowed,standalone})=>{
     const controls=[...root.querySelectorAll('input,textarea,select')]
     if(controls.some((n,i)=>n.type==='checkbox'&&n.checked&&i!==allowed)||
        root.querySelector('[role=checkbox][aria-checked=true]'))return 'consent'
-    if(controls.some(n=>n.willValidate&&!n.validity.valid))return 'fields'
+    // A standalone React dialog owns its validation. A stale eight-digit
+    // pattern conflicts with the widget's own US phone mask. Keep the exact
+    // digits and let the enabled UI decide. Never change DOM constraints.
+    if(standalone && (root.querySelector('[aria-invalid=true]') ||
+      /invalid|please (?:enter|correct)|required field/i.test(root.innerText)))return 'fields'
+    if(controls.some(n=>{
+      if(!n.willValidate||n.validity.valid)return false
+      if(standalone&&!n.form&&n.type==='tel'&&n.name==='phoneNumber'&&
+        n.pattern==='[0-9]{3}-[0-9]{2}-[0-9]{3}'&&n.validity.patternMismatch&&
+        !n.validity.customError&&!n.validity.tooLong&&!n.validity.tooShort&&
+        /^\(\d{3}\) \d{3}-\d{4}$/.test(n.value))return false
+      return true
+    }))return 'fields'
     return ''
-  },allowedUpdateIndex)
+  },{allowed:allowedUpdateIndex,standalone:form.priceDialog})
   if(valid)failInquiry(valid)
   if(phoneInput&&!await matchesPhone(phoneInput))failInquiry('fields')
   await verifyFormVehicle(form,item)
@@ -314,7 +352,7 @@ export async function fillForm(page,form,job,item,dealerZip,allowContact=false,a
   }),original)
   if(!current.inside||current.text!==form.send.text&&!/^(?:submit|send)(?: (?:inquiry|request|message))?$/i.test(current.text))failInquiry('button')
   if(new URL(current.action||origin.href,origin).href!==action.href)failInquiry('unsafe')
-  if(requiresConsent(await form.root.innerText(),allowContact))failInquiry('consent')
+  if(needsPermission(await form.root.innerText(),form,allowContact))failInquiry('consent')
   if(await form.root.locator('iframe[src*="captcha"]:visible,.cf-turnstile:visible,.h-captcha:visible').count())failInquiry('challenge')
   return original
 }
