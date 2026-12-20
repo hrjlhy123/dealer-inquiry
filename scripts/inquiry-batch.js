@@ -50,16 +50,17 @@ export async function screen(websites,options={}){
     if(!row.reason)row.reason=i<0?'notSelected':'selected'
     if(i>=0)row.rank=i+1
   }
-  return {rows,selected}
+  const pairs=selected.map(item=>rows.find(r=>r.checks[0]===item).checks)
+  return {rows,selected,pairs}
 }
 
 // Freeze the list before the first real attempt. No replacement after a
 // failure, no retry on an absent receipt, and no parallel live submissions.
-export async function submitSelected(selected,options){
+export async function submitSelected(pairs,options){
   if(options?.authorized!==true)throw Error('Live permission required')
   const {past=history(),ledger=inquiryLedger(),progress=()=>{}}=options
-  const frozen=structuredClone(selected)
-  if(frozen.length>10||rankChecks(frozen.map(r=>[r,r])).length!==frozen.length||
+  const frozen=rankChecks(structuredClone(pairs))
+  if(frozen.length!==pairs.length||pairs.some(([a,b])=>!(Date.parse(a.finishedAt)<Date.parse(b.finishedAt)))||
      frozen.some(r=>past.sites.has(siteKey(r.website))||past.vins.has(r.vehicle.vin.toUpperCase())))
     throw Error('Invalid selection')
   const results=[]
@@ -81,10 +82,10 @@ export async function runBatch(filename,authorized=false){
     const options={browser,authorized,progress:({step,website,round,result})=>{
       console.error([step,round,website,result?.code].filter(Boolean).join(' '))
     }}
-    const {rows,selected}=await screen(websites,options)
+    const {rows,selected,pairs}=await screen(websites,options)
     const plan=selected.map(r=>r.website)
     console.error('Selected',JSON.stringify(plan))
-    const results=authorized?await submitSelected(selected,options):[]
+    const results=authorized?await submitSelected(pairs,options):[]
     return {mode:authorized?'ranked':'inspect',candidates:rows.length,selected:plan,
       sent:results.filter(r=>r.submitted).length,receipts:results.filter(r=>r.confirmed).length,
       checks:rows,results}

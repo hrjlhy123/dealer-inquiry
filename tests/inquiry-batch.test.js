@@ -42,28 +42,29 @@ function fixture(){
 
 test('two offline profile checks then one verified sale, with no repeat',async()=>{
   const {actions,options,attempts}=fixture()
-  const {selected,rows}=await screen([website,website],options)
+  const {selected,rows,pairs}=await screen([website,website],options)
   assert.equal(selected.length,1,JSON.stringify(rows))
   assert.equal(rows[1].reason,'duplicate')
   assert.equal(rows[0].checks.length,2)
   assert.equal(selected[0].inventorySource,'linked vehicle sitemap')
   assert.equal(attempts.size,0)
   assert.deepEqual(actions,[])
-  await assert.rejects(submitSelected(selected,options),/permission/)
+  await assert.rejects(submitSelected(pairs,options),/permission/)
   const live={...options,authorized:true}
-  const [receipt]=await submitSelected(selected,live)
+  await assert.rejects(submitSelected([[selected[0],selected[0]]],live),/Invalid selection/)
+  const [receipt]=await submitSelected(pairs,live)
   assert.equal(receipt.confirmed,true,JSON.stringify(receipt))
   assert.equal(receipt.receiptText,'Thank you for your request')
-  const [repeat]=await submitSelected(selected,live)
+  const [repeat]=await submitSelected(pairs,live)
   assert.equal(repeat.code,'duplicate')
   assert.deepEqual(actions,[['/submit',true]])
 })
 
 test('a changed action after preflight blocks the click',async()=>{
   const {config,actions,options,attempts}=fixture()
-  const {selected}=await screen([website],options)
+  const {pairs}=await screen([website],options)
   config.action='/other'
-  const [r]=await submitSelected(selected,{...options,authorized:true})
+  const [r]=await submitSelected(pairs,{...options,authorized:true})
   assert.equal(r.code,'planChanged')
   assert.deepEqual(actions,[])
   assert.equal(attempts.size,0)
@@ -71,9 +72,9 @@ test('a changed action after preflight blocks the click',async()=>{
 
 test('even a 200 with no receipt consumes the only dispatch',async()=>{
   const {config,actions,options,attempts}=fixture()
-  const {selected}=await screen([website],options)
+  const {pairs}=await screen([website],options)
   config.body='Inventory'
-  const [r]=await submitSelected(selected,{...options,authorized:true})
+  const [r]=await submitSelected(pairs,{...options,authorized:true})
   assert.equal(r.submitted,true)
   assert.equal(r.confirmed,false)
   assert.equal(r.code,'noReceipt')

@@ -40,6 +40,21 @@ After both live tests, I reproduced a compatibility problem with an offline sale
 
 Offline tests cover initialization, failed initialization, delayed dialogs, duplicate requests and HTTP 401. The original cause of the live failures remains unverified. The first live test of the updated workflow stopped before dispatch on all ten sites.
 
+## Ranked screening
+
+Seven provider adapters and a general page parser remain available to the single-homepage CLI. Before the ranked run, 55 distinct dealer domains in the assessment history had produced 19 confirmed website receipts. Ten came from Dealer Alchemist and nine from Overfuel. The ranked batch uses a narrower set of combinations that worked without additional permissions.
+
+| Priority | Provider | Inquiry purpose |
+| --- | --- | --- |
+| 1 | Overfuel | Confirm availability |
+| 2 | Dealer Alchemist | Check availability |
+| 3 | Dealer Alchemist | Request a price |
+| 4 | Dealer Alchemist | Vehicle contact |
+
+Priority resolves competition between eligible sites. Ties follow input order. An inline form and a dialog are two ways to present a form. Both checks must see the same presentation. The procedure excludes prior assessment sites and VINs, consumes the local claim before the final click and never tries a different submission after that click. A failed trial, unrecognized route, changed vehicle, access refusal or missing permission stops the site.
+
+The local runner used the project directory to narrow 96 candidates to 24 based on provider credits. Eleven passed the first inspection. A second inspection timed out at one site, leaving ten selected sites with the same provider. All ten displayed new acknowledgements. The [ranked report](live-results-9.md) and [screening log](live-results-9.json) record this selection. The test does not isolate the effect of the code from the effect of choosing sites. It does not establish an independent 10/10 pass rate.
+
 ## Live results
 
 ### Fixed third group in the README, December 20, 2026
