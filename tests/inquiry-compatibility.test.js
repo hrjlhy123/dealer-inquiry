@@ -33,6 +33,15 @@ test('a different VIN on a form stops entry even when year and model match',()=>
   assert(matchesVehiclePrompt('VIN: '+vin,{vin}))
   assert(!matchesVehiclePrompt('VIN: '+alternate,{vin}))
 })
+test('a spaced void link opens a vehicle question dialog without following other script links',async()=>{
+  const body='<a href="javascript:doSomething()" onclick="document.body.replaceChildren()">Check Availability</a>'+
+    '<a class="sub-header-btn" href="javascript: void(0);" onclick="document.querySelector(\'dialog\').showModal()">Ask A Question</a>'+
+    '<dialog><form method="post" action="/ask">VIN: '+vin+' '+contact+'<button>Submit</button></form></dialog>'
+  const {r,posts}=await run('Dealer Alchemist',body)
+  assert.equal(r.confirmed,true,JSON.stringify(r))
+  assert.deepEqual(posts.map(p=>p[0]),['/ask'])
+  assert.ok(posts[0][1].get('comment').includes(vin))
+})
 test('a digits-only phone pattern and delayed validation on blur can finish before submission',async()=>{
   const body='<form method="post" action="/quote">'+
     '<input name="first_name" required><input type="email" name="email" required>'+

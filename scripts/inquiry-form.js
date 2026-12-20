@@ -145,7 +145,7 @@ async function findForm(page,profile,car) {
 
 async function findOpener(page,profile) {
   // Explicit vehicle inquiry openers only, including JS dialogs and hash links.
-  const openers=page.locator(['button,a[href^="#"],a[href^="javascript:void(0)"],a:not([href]),[role=button],input[type=button],[data-toggle=modal],[data-bs-toggle=modal]',profile?.opener].filter(Boolean).join(','))
+  const openers=page.locator(['button,a[href^="#"],a[href^="javascript:" i],a:not([href]),[role=button],input[type=button],[data-toggle=modal],[data-bs-toggle=modal]',profile?.opener].filter(Boolean).join(','))
   const targets=await openers.evaluateAll((list,selector)=>list.map((b,i)=>({
     i,text:(b.innerText||b.value||b.getAttribute('aria-label')||'').trim(),
     submit:!!b.closest('form,[role=form]') || !!b.form,
