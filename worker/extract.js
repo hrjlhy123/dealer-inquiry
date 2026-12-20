@@ -72,9 +72,37 @@ export function prices(text) {
 const pagePattern = /inventory|searchnew|new[-_/ ](?:cars?|vehicles?|inventory|models?|autos?)|new[-_/ ]?srp|showroom|\/new(?:\/|$)|type=new|condition=new|\/search\/new/i
 const badLink = /(?:javascript:|mailto:|tel:)|\.(?:jpg|jpeg|png|pdf|webp|css|js)(?:[?#]|$)|(?:sign-?out|logout|delete|unsubscribe|checkout|credit.apply|\/wp-admin|\/wp-json|\/api\/)/i
 const wrongSection = /\b(?:service|parts|specials?|offers?|lease|finance|credit|research|brochure|compare|trade|about|accessories|coupon|rental|commercial)\b/i
+// Vehicle documents often include the same VIN as the listing itself.
+// Inspect paths separately so a referral like ?utm_source=carfax stays valid.
+const vehicleDocument = /\b(?:(?:window ?)?sticker|monroney|brochures?|carfax|auto ?check|vehicle ?history(?: ?report)?|history ?report|inspection ?report)\b/
 function navigable(raw,base) {
+  // Some structured listings omit the scheme from the full dealer URL.
+  // A bare hostname otherwise becomes a child path under the inventory page.
+  const host=clean(raw).match(/^((?:[a-z0-9-]+\.)+[a-z]{2,})\//i)?.[1]
+  if(host){
+    const key=h=>h.toLowerCase().replace(/^www\./,'')
+    if(key(host)!==key(new URL(base).hostname))return ''
+    raw='https://'+clean(raw)
+  }
   const href=publicLink(raw,base)
-  return href && !badLink.test(href) ? href : ''
+  if(!href || badLink.test(href))return ''
+  const {pathname,hash,searchParams}=new URL(href)
+  if(vehicleDocument.test(words(decode(pathname+hash))))return ''
+  for(const [key,value] of searchParams){
+    if(/^(?:action|view|type|doc|document)$/i.test(key)&&vehicleDocument.test(words(value)))return ''
+  }
+  return href
+}
+function anchorLink(el,base,cap){
+  const attr=el.attribs
+  const text=readable(el,cap)
+  const title=text||clean(attr['aria-label']||attr.title)
+  // A whole-card anchor can mention a report after its vehicle title.
+  const isDocument=[text,attr['aria-label'],attr.title].some(label=>{
+    const subject=words(label).replace(/^(?:(?:view|download|show|print|open|get|see|the|a|free|your) )+/,'')
+    return subject.search(vehicleDocument)===0
+  })
+  return {url:isDocument?'':navigable(attr.href,base),title}
 }
 function rankInventory(link, q) {
   const {url,title}=link
@@ -197,14 +225,18 @@ function cardFields(card,url) {
   const text=readable(card)
   const title=DomUtils.findOne(e=>/^(?:h[1-5])$/.test(e.name),card.children)
   const pricing=prices(text)
-  const links=DomUtils.getElementsByTagName('a',card.children,true,60).map(el=>({
-    url:navigable(el.attribs.href,url), title:readable(el,110)
-  })).filter(link=>link.url)
+  const links=DomUtils.getElementsByTagName('a',card.children,true,60)
+    .map(el=>anchorLink(el,url,110)).filter(link=>link.url)
+  const cardVin=vinIn(get('vin'))||vinIn(get('index'))
+  const listings=links.filter(l=>{
+    const linkedVin=vinIn(l.url)
+    return !cardVin||!linkedVin||linkedVin===cardVin
+  })
   const href=navigable(get('permalink')||get('vdp-url')||get('url')||get('href'),url)
-    || links.find(l=>vinIn(l.url) && !/trade=true|inquir|quote|credit/i.test(l.url))?.url
-    || links.find(l=>/detail|\/vehicle\/|\/new[-/]|\/vdp/i.test(l.url+' '+l.title))?.url
-    || links.find(l=>yearIn(l.title) && !isNegative(l.title))?.url
-  const vin=vinIn(get('vin')||get('index')||href||text)
+    || listings.find(l=>vinIn(l.url) && !/trade=true|inquir|quote|credit/i.test(l.url))?.url
+    || listings.find(l=>/detail|\/vehicle\/|\/new[-/]|\/vdp/i.test(l.url+' '+l.title))?.url
+    || listings.find(l=>yearIn(l.title) && !isNegative(l.title))?.url
+  const vin=cardVin||vinIn(href||text)
   const quote=findQuote(links,href||url,vin)
   return {href,title:get('title')||(title?readable(title,180):'')||text.slice(0,170),vin,make:get('make'),model:get('model'),
     year:get('year'),trim:get('trim'),stock:get('stock')||get('stocknumber'),color:get('color')||get('exterior-color'),
@@ -314,9 +346,8 @@ export function extractPage(page,q,kind='home') {
   for(const el of elems) {
     if(el.name!=='a' && !(el.name==='link' && el.attribs.rel==='next')) continue
     const attr=el.attribs
-    const url=navigable(attr.href,page.url)
+    const {url,title:text}=anchorLink(el,page.url,155)
     if(!url || url===page.url) continue
-    const text=readable(el,155)||clean(attr['aria-label']||attr.title)
     links.push({url,title:text,rel:attr.rel})
     if (detail) continue
     const path=decode(url)

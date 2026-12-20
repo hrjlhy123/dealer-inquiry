@@ -39,8 +39,8 @@ export function fieldKind(input) {
 // A card for a related vehicle can open the same dialog as the main VDP.
 // Compare explicit year, brand and model prompts before filling any fields.
 export function matchesVehiclePrompt(text,item) {
-  const displayed=text.match(/\bVIN(?:\s*(?:#|number))?\s*[:#\s-]*([A-HJ-NPR-Z0-9]{13}\d{4})\b/i)?.[1]
-  if(displayed&&item.vin&&displayed.toUpperCase()!==item.vin.toUpperCase())return false
+  const displayed=text.matchAll(/\bVIN(?:\s*(?:#|number))?\s*[:#\s-]*([A-HJ-NPR-Z0-9]{13}\d{4})\b/ig)
+  for(const [,vin] of displayed)if(item.vin&&vin.toUpperCase()!==item.vin.toUpperCase())return false
   const words=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()
   const prompt=text.replace(/\s+/g,' ').match(/(?:availability of|question about|interested in)\s+(?:the |this )?(?:new )?(20[1-3]\d\s+[^.!?,]{2,115}?)(?: and |[.!?,]|$)/i)
   if(!prompt)return true
@@ -48,11 +48,13 @@ export function matchesVehiclePrompt(text,item) {
   return tokens.length>=3 && (' '+words(item.title)+' ').includes(' '+tokens.join(' ')+' ')
 }
 export function receipt(text) {
-  const s=text.replace(/\s+/g,' ')
-  if(/(?:could not|unable to|failed to|error (?:while )?|not (?:been )?)(?:submit|send|receive|process)|(?:invalid|please (?:enter|correct|fill out)) (?:your |the )?(?:email|phone|name|following|highlighted)|something went wrong/i.test(s))return ''
+  const s=text.replace(/[‘’]/g,"'").replace(/\s+/g,' ')
+  // A generic thank-you can appear beside a delivery error.
+  if(/\b(?:unable to|failed to|error(?: while)?|cannot|[a-z]+n't|not) (?:(?:be|been) )?(?:submit(?:ted|ting)?|send(?:ing)?|sent|receiv(?:ed?|ing)|process(?:ed|ing)?)\b/i.test(s))return ''
+  if(/\b(?:form|inquiry|request|message|submission) (?:has )?failed\b|(?:invalid|please (?:enter|correct|fill out)) (?:your |the )?(?:email|phone|name|following|highlighted)|something went wrong/i.test(s))return ''
   if(/\b(?:we(?:'ve| have)? (?:successfully )?(?:received|got) your (?:inquiry|request|information|message|submission|form)|your (?:inquiry|request|message|information|form|submission) (?:has been |was |is )?(?:successfully )?(?:received|sent|submitted)|(?:form|request|message|inquiry) submitted successfully)\b/i.test(s)) return 'received'
   if(/\b(?:thank you|thanks) for (?:your (?:request|message|inquiry|submission)|(?:contacting|reaching out to|getting in touch with) (?:us|our team|our dealership)|submitting (?:the |your )?(?:form|request|inquiry))\b/i.test(s)) return 'thanks'
-  if(/\b(?:thank you|thanks)\b.{0,110}\b(?:will (?:be in touch|contact you|reach out|get back to you)|we['’]ll (?:contact|reach out|get back))/i.test(s))return 'followup'
+  if(/\b(?:thank you|thanks)\b.{0,110}\b(?:will (?:be in touch|contact you|reach out|get back to you)|we'll (?:contact|reach out|get back))/i.test(s))return 'followup'
   return ''
 }
 export async function checkPage(page) {
@@ -195,22 +197,30 @@ export async function discoverForm(page,platform,car) {
   failInquiry('noForm')
 }
 
-// Only an explicit, separate authorization for transactional inquiry updates
-// can cover this one required label. Terms and optional opt-ins stay off.
 export function inquiryUpdateNotice(text) {
   const s=(text||'').replace(/\s+/g,' ').trim()
   return /^By submitting this form, you agree to receive text updates regarding your inquiry(?: or appointment)?\. Message and data rates may apply\. Message frequency varies\. Reply HELP for help or STOP to opt out\.\s*\*?$/i.test(s)
 }
+async function verifyFormVehicle(form,item){
+  const {prompt,vins}=await form.root.evaluate(n=>{
+    const container=n.closest('[role=dialog],dialog,.modal')||n
+    // Adjacent inline elements can join a VIN to a label in innerText.
+    const snippets=[...container.querySelectorAll('span,strong,small,label,p,legend')]
+      .filter(el=>el.offsetWidth&&/\bVIN\b/i.test(el.innerText))
+      .map(el=>el.innerText.slice(0,120))
+    const vins=[...n.querySelectorAll('input[name]')]
+      .filter(el=>/^(?:(?:da|vehicle)[_-]?)?vin$/i.test(el.name))
+      .map(el=>el.value.trim()).filter(v=>/^[A-HJ-NPR-Z0-9]{13}\d{4}$/i.test(v))
+    return {prompt:[container.innerText.slice(0,600),...snippets].join(' '),vins}
+  })
+  if(!matchesVehiclePrompt(prompt,item)||vins.some(v=>item.vin&&v.toUpperCase()!==item.vin.toUpperCase()))failInquiry('vehicle')
+  if(form.vehicleText&&!await form.root.evaluate((n,vin)=>n.querySelector('[name="da_vin"]')?.value?.toUpperCase()===vin &&
+    n.querySelector('[name="da_condition"]')?.value?.toLowerCase()==='new',item.vin))failInquiry('vehicle')
+}
 export async function fillForm(page,form,job,item,dealerZip,allowContact=false,allowUpdates=false) {
   if(form.challenge)failInquiry('challenge')
-  if(form.vehicleText){
-    if(!allowContact||job.mode!=='auto')failInquiry('consent')
-    const sameVehicle=await form.root.evaluate((n,vin)=>n.querySelector('[name="da_vin"]')?.value?.toUpperCase()===vin &&
-      n.querySelector('[name="da_condition"]')?.value?.toLowerCase()==='new',item.vin)
-    if(!sameVehicle)failInquiry('vehicle')
-  }
-  const prompt=await form.root.evaluate(n=>(n.closest('[role=dialog],dialog,.modal')||n).innerText.slice(0,600))
-  if(!matchesVehiclePrompt(prompt,item))failInquiry('vehicle')
+  if(form.vehicleText&&(!allowContact||job.mode!=='auto'))failInquiry('consent')
+  await verifyFormVehicle(form,item)
   const existingOptIn=await form.root.evaluate(n=>[...n.querySelectorAll('input[type=checkbox]:checked,[role=checkbox][aria-checked=true]')].some(c=>{
     const label=c.labels?.[0]?.innerText||c.parentElement?.innerText||''
     return /marketing|receive|agree|consent|phone calls|messages|sms|terms|privacy/i.test(label)
@@ -223,7 +233,14 @@ export async function fillForm(page,form,job,item,dealerZip,allowContact=false,a
   const origin=new URL(page.url())
   const action=new URL(form.send.action||origin.href,origin)
   if(action.origin!==origin.origin)failInquiry('unsafe')
+  // An availability dialog can relabel its original button as "Submit".
+  // Bind to that exact node so an unrelated new button cannot take its place.
+  const original=await form.button.elementHandle({timeout:1800})
+  if(!original)failInquiry('button')
   const filled=new Set()
+  let lastInput,phoneInput,allowedUpdateIndex=-1
+  const digits=phone.replace(/\D/g,'').slice(-10)
+  const matchesPhone=async input=>(await input.inputValue()).replace(/\D/g,'').replace(/^1(?=\d{10}$)/,'')===digits
   for(const field of form.fields) {
     const {kind,required,type,selected,checked}=field
     if(['checkbox','radio'].includes(type)) {
@@ -232,6 +249,7 @@ export async function fillForm(page,form,job,item,dealerZip,allowContact=false,a
         const stillSame=await control.evaluate(n=>n.type==='checkbox'&&n.required&&!n.checked&&n.labels?.length===1&&!n.labels[0].querySelector('a')?n.labels[0].innerText:'')
         if(!inquiryUpdateNotice(stillSame))failInquiry('consent')
         await control.check({timeout:2200})
+        allowedUpdateIndex=field.i
         continue
       }
       if((!checked&&required) || (checked && (type==='checkbox' || /opt|marketing|sms|text|consent|subscribe|agree/i.test(field.hints.join(' ')))))failInquiry('consent')
@@ -253,20 +271,50 @@ export async function fillForm(page,form,job,item,dealerZip,allowContact=false,a
     }
     if(filled.has(kind)&&!required)continue
     let value=values[kind]
-    if(kind==='phone' && field.max===10)value=phone.replace(/\D/g,'').slice(-10)
+    if(kind==='phone' && field.max>=10 && field.max<value.length)value=digits
     if(kind==='message' && field.max>0)value=value.slice(0,field.max)
     if(required && field.max>0 && value.length>field.max) failInquiry('fields')
     await input.fill(value,{timeout:2500})
-    if(kind==='phone' && (await input.inputValue()).replace(/\D/g,'').slice(-10)!==phone.replace(/\D/g,'').slice(-10)) {
-      await input.fill('')
-      await input.pressSequentially(phone.replace(/\D/g,'').slice(-10))
+    lastInput=input
+    if(kind==='phone') {
+      // Some native patterns accept only digits. Keep the number unchanged.
+      if(await input.evaluate(n=>n.validity.patternMismatch))await input.fill(digits)
+      if(!await matchesPhone(input)){
+        await input.fill('')
+        await input.pressSequentially(digits)
+      }
+      if(!await matchesPhone(input))failInquiry('fields')
+      phoneInput=input
     }
     filled.add(kind)
   }
   if(!filled.has('email')&&!filled.has('phone'))failInquiry('fields')
-  const ok=await form.root.evaluate(root=>![...root.querySelectorAll('input,select,textarea')].some(f=>f.willValidate&&!f.validity.valid))
-  if(!ok || !(await form.button.isEnabled()))failInquiry('fields')
+  // Let native change/blur handlers finish before checking a disabled button.
+  // No click or outbound form action is attempted while waiting.
+  if(lastInput)await lastInput.blur({timeout:1500})
+  const deadline=Date.now()+1600
+  while(!await original.isEnabled().catch(()=>failInquiry('button'))){
+    if(Date.now()>=deadline)failInquiry('fields')
+    await page.waitForTimeout(100)
+  }
+  const valid=await form.root.evaluate((root,allowed)=>{
+    const controls=[...root.querySelectorAll('input,textarea,select')]
+    if(controls.some((n,i)=>n.type==='checkbox'&&n.checked&&i!==allowed)||
+       root.querySelector('[role=checkbox][aria-checked=true]'))return 'consent'
+    if(controls.some(n=>n.willValidate&&!n.validity.valid))return 'fields'
+    return ''
+  },allowedUpdateIndex)
+  if(valid)failInquiry(valid)
+  if(phoneInput&&!await matchesPhone(phoneInput))failInquiry('fields')
+  await verifyFormVehicle(form,item)
+  const current=await form.root.evaluate((root,n)=>({
+    inside:root.contains(n)&&n.isConnected&&(!n.form||n.form===root||root.contains(n.form)),
+    text:(n.innerText||n.value||n.getAttribute('aria-label')||'').trim(),
+    action:n.getAttribute('formaction')||n.form?.getAttribute('action')||root.getAttribute('action')||''
+  }),original)
+  if(!current.inside||current.text!==form.send.text&&!/^(?:submit|send)(?: (?:inquiry|request|message))?$/i.test(current.text))failInquiry('button')
+  if(new URL(current.action||origin.href,origin).href!==action.href)failInquiry('unsafe')
   if(requiresConsent(await form.root.innerText(),allowContact))failInquiry('consent')
   if(await form.root.locator('iframe[src*="captcha"]:visible,.cf-turnstile:visible,.h-captcha:visible').count())failInquiry('challenge')
-  return form.button
+  return original
 }

@@ -12,10 +12,12 @@ const resources=new Agent({keepAlive:true,maxSockets:8,maxFreeSockets:3,maxTotal
 // Every connection is made through a public-address lookup and native TLS.
 // This client never follows a redirect itself. Chromium applies the site's
 // cookies and form navigation inside a temporary, isolated browser context.
-export function fetchPublic({url,method,headers,body}) {
+export function fetchPublic({url,method,headers,body,salesRequest=false}) {
   return new Promise((resolve,reject)=>{
     const asset=method==='GET'&&!headers.accept?.includes('text/html')&&/\.(?:js|css)$/i.test(new URL(url).pathname)
-    const timeout=method==='GET' && (headers.accept?.includes('text/html')||new URL(url).pathname==='/robots.txt')?30000:asset?20000:12000
+    // Give one dispatched inquiry time to return a receipt. Never resend it.
+    const timeout=method==='POST'&&salesRequest?22000:
+      method==='GET' && (headers.accept?.includes('text/html')||new URL(url).pathname==='/robots.txt')?30000:asset?20000:12000
     const client=request(url,{method,headers,lookup:external,agent:asset?resources:false,signal:AbortSignal.timeout(timeout)},async res=>{
       const h={...res.headers}
       const decode={gzip:createGunzip,br:createBrotliDecompress,deflate:createInflate}[h['content-encoding']]
@@ -208,7 +210,7 @@ export function networkGuard(home,contact,send=fetchPublic,readOnly=false) {
         state.attempted=true
         state.armed=false
       }
-      const r=await send({method,url,headers,body:post?body:undefined})
+      const r=await send({method,url,headers,body:post?body:undefined,salesRequest:post&&!setup})
       if(main)state.documentStatus=r.status
       if(setup){
         state.setupStatus=r.status

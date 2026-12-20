@@ -33,6 +33,45 @@ test('a different VIN on a form stops entry even when year and model match',()=>
   assert(matchesVehiclePrompt('VIN: '+vin,{vin}))
   assert(!matchesVehiclePrompt('VIN: '+alternate,{vin}))
 })
+test('a digits-only phone pattern and delayed validation on blur can finish before submission',async()=>{
+  const body='<form method="post" action="/quote">'+
+    '<input name="first_name" required><input type="email" name="email" required>'+
+    '<input type="tel" name="phone" pattern="[0-9]{10}" required onblur="setTimeout(()=>document.querySelector(\'button\').disabled=false,300)">'+
+    '<button disabled>Request price</button></form>'
+  const {r,posts}=await run('DealerOn',body)
+  assert.equal(r.confirmed,true,JSON.stringify(r))
+  assert.equal(posts.length,1)
+  assert.equal(posts[0][1].get('phone'),'8476543210')
+})
+test('a changing button label must retain the original node, destination and purpose',async()=>{
+  for(const [change,expected] of [
+    ['b.innerText="Submit"','received'],
+    ['b.innerText="Schedule a test drive"','button'],
+    ['b.outerHTML="<button>Submit</button>"','button'],
+    ['b.form.action="/service"','unsafe']
+  ]){
+    const body='<form id="epriceForm" method="post" action="/quote">'+contact+
+      '<button>Confirm Availability</button></form><script>document.querySelector("textarea").onblur=()=>{const b=document.querySelector("button");'+change+'}</script>'
+    const {r,posts}=await run('DealerOn',body)
+    assert.equal(r.code,expected,JSON.stringify(r))
+    assert.deepEqual(posts.map(p=>p[0]),expected==='received'?['/quote']:[])
+  }
+})
+test('a disabled form or changes to vehicle, consent, phone or destination on blur stop before dispatch',async()=>{
+  for(const [script,code] of [
+    ['', 'fields'],
+    ['document.querySelector("button").disabled=false;document.querySelector("span").innerText="VIN: '+alternate+'"','vehicle'],
+    ['document.querySelector("button").disabled=false;document.querySelector("input[type=checkbox]").checked=true','consent'],
+    ['document.querySelector("button").disabled=false;document.querySelector("input[type=tel]").value="0000000000"','fields'],
+    ['document.querySelector("button").disabled=false;document.forms[0].action="https://other.example.org/quote"','unsafe']
+  ]){
+    const body='<form method="post" action="/quote"><span></span><label><input type="checkbox" name="news">Marketing offers</label>'+
+      contact+'<button disabled>Request price</button></form><script>document.querySelector("textarea").onblur=()=>{'+script+'}</script>'
+    const {r,posts}=await run('DealerOn',body)
+    assert.equal(r.code,code,JSON.stringify(r))
+    assert.equal(posts.length,0)
+  }
+})
 test('only the narrow independently authorized inquiry update notice can be checked',()=>{
   assert(inquiryUpdateNotice(notice))
   assert(!inquiryUpdateNotice(notice+' See the terms of sale.'))

@@ -62,7 +62,7 @@ export const performInquiry=(payload,options)=>runInquiry(payload,options,false)
 export function inspectInquiry(website,options){
   return runInquiry({mode:'auto',website,confirmed:true},options,true)
 }
-async function runInquiry(payload,{browser,send,update=()=>{},receiptMs=15000,settleMs=900,allowContact=false,allowInquiryUpdates=false,ledger}={},inspection=false) {
+async function runInquiry(payload,{browser,send,update=()=>{},receiptMs=25000,settleMs=900,allowContact=false,allowInquiryUpdates=false,ledger}={},inspection=false) {
   const job=parseInquiry(payload)
   const guard=networkGuard(job.website,job.contact,send,inspection)
   const {state}=guard
@@ -143,10 +143,17 @@ async function runInquiry(payload,{browser,send,update=()=>{},receiptMs=15000,se
       step('inventory')
       const visited=new Set()
       for(const url of choices) {
-        const path=new URL(url).pathname.replace(/\/$/,'')
-        if(visited.has(path))continue
         if(visited.size===3)break
-        visited.add(path)
+        // Keep distinct stock filters. Normalize only the comparison key,
+        // preserving the dealer's original URL for navigation and access checks.
+        const {pathname,searchParams}=new URL(url)
+        for(const key of [...searchParams.keys()]){
+          if(/^(?:utm_.*|gclid|fbclid|msclkid|intcmp)$/i.test(key))searchParams.delete(key)
+        }
+        searchParams.sort()
+        const key=pathname.replace(/\/$/,'')+'?'+searchParams.toString()
+        if(visited.has(key))continue
+        visited.add(key)
         result.inventory=url
         const stock=await visit(url,'inventory')
         result.inventory=stock.url
@@ -179,7 +186,9 @@ async function runInquiry(payload,{browser,send,update=()=>{},receiptMs=15000,se
       catch(e) {
         // Another listing can have a different set of inquiry controls.
         // Never try another vehicle after setup, contact entry or dispatch.
-        const missingForm=e.inquiryCode==='noForm' && result.platform==='Fox Dealer'
+        const missingForm=e.inquiryCode==='noForm' &&
+          (result.platform==='Fox Dealer'||result.inventorySource==='linked vehicle sitemap') &&
+          !result.skippedListings?.some(r=>r.reason==='noForm')
         if((e.inquiryCode!=='vehicle'&&!missingForm)||!alternatives.length||state.personal||state.setupCount||state.attempted||state.blocked)throw e
         await guard.finishSetup()
         if(state.setupCount)throw e
