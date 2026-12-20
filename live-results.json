@@ -1,0 +1,211 @@
+{
+  "totals": {
+    "sites": 10,
+    "requests": 9,
+    "confirmed": 0
+  },
+  "results": [
+    {
+      "homepage": "https://www.awesomeford.com/",
+      "inventory": "https://www.awesomeford.com/searchnew.aspx",
+      "vehicle": "https://www.awesomeford.com/new-Chehalis-2026-Ford-Maverick-XL-3FTTW8B31TRB77372",
+      "vin": "3FTTW8B31TRB77372",
+      "finishedAt": "2026-12-20T04:52:32.160Z",
+      "stage": "form",
+      "submitted": false,
+      "status": "blocked",
+      "code": "consent",
+      "confirmed": false,
+      "contactFlag": true,
+      "earlierChecks": []
+    },
+    {
+      "homepage": "https://www.joehallford.net/",
+      "inventory": "https://www.joehallford.net/searchnew.aspx",
+      "vehicle": "https://www.joehallford.net/new-Lewiston-2026-Ford-Mustang-EcoBoost-1FA6P8TH0T5106242",
+      "vin": "1FA6P8TH0T5106242",
+      "finishedAt": "2026-12-20T04:50:10.852Z",
+      "stage": "receipt",
+      "submitted": true,
+      "httpStatus": 401,
+      "status": "unconfirmed",
+      "code": "access",
+      "confirmed": false,
+      "contactFlag": false,
+      "earlierChecks": [
+        {
+          "finishedAt": "2026-12-20T04:47:34.703Z",
+          "stage": "send",
+          "submitted": false,
+          "status": "not_sent",
+          "code": "button",
+          "confirmed": false
+        }
+      ]
+    },
+    {
+      "homepage": "https://www.whitescanyonford.com/",
+      "inventory": "https://www.whitescanyonford.com/searchnew.aspx",
+      "vehicle": "https://www.whitescanyonford.com/new-Spearfish-2026-Ford-Bronco+Sport-Big+Bend-3FMCR9BNXTRF14020",
+      "vin": "3FMCR9BNXTRF14020",
+      "finishedAt": "2026-12-20T04:52:14.238Z",
+      "stage": "receipt",
+      "submitted": true,
+      "httpStatus": 401,
+      "status": "unconfirmed",
+      "code": "access",
+      "confirmed": false,
+      "contactFlag": false,
+      "earlierChecks": [
+        {
+          "finishedAt": "2026-12-20T04:49:43.775Z",
+          "stage": "detail",
+          "submitted": false,
+          "status": "not_sent",
+          "code": "network",
+          "confirmed": false
+        }
+      ]
+    },
+    {
+      "homepage": "https://www.capitolfordsantafe.com/",
+      "inventory": "https://www.capitolfordsantafe.com/searchnew.aspx",
+      "vehicle": "https://www.capitolfordsantafe.com/new-Santa+Fe-2026-Ford-Bronco+Sport-Big+Bend-3FMCR9BN6TRE33824",
+      "vin": "3FMCR9BN6TRE33824",
+      "finishedAt": "2026-12-20T04:55:41.012Z",
+      "stage": "receipt",
+      "submitted": true,
+      "httpStatus": 401,
+      "status": "unconfirmed",
+      "code": "access",
+      "confirmed": false,
+      "contactFlag": true,
+      "earlierChecks": [
+        {
+          "finishedAt": "2026-12-20T04:52:50.415Z",
+          "stage": "send",
+          "submitted": false,
+          "status": "not_sent",
+          "code": "button",
+          "confirmed": false
+        }
+      ]
+    },
+    {
+      "homepage": "https://www.jonesfordverdevalley.com/",
+      "inventory": "https://www.jonesfordverdevalley.com/searchnew.aspx",
+      "vehicle": "https://www.jonesfordverdevalley.com/new-Camp+Verde-2026-Ford-Bronco+Sport-Big+Bend-3FMCR9BN2TRE25431",
+      "vin": "3FMCR9BN2TRE25431",
+      "finishedAt": "2026-12-20T04:53:33.040Z",
+      "stage": "receipt",
+      "submitted": true,
+      "httpStatus": 401,
+      "status": "unconfirmed",
+      "code": "access",
+      "confirmed": false,
+      "contactFlag": false,
+      "earlierChecks": []
+    },
+    {
+      "homepage": "https://www.storyford.com/",
+      "inventory": "https://www.storyford.com/searchnew.aspx",
+      "vehicle": "https://www.storyford.com/new-Story+City-2026-Ford-Bronco+Sport-Big+Bend-3FMCR9BN0TRE65510",
+      "vin": "3FMCR9BN0TRE65510",
+      "finishedAt": "2026-12-20T04:56:12.887Z",
+      "stage": "receipt",
+      "submitted": true,
+      "httpStatus": 401,
+      "status": "unconfirmed",
+      "code": "access",
+      "confirmed": false,
+      "contactFlag": true,
+      "earlierChecks": [
+        {
+          "finishedAt": "2026-12-20T04:53:10.773Z",
+          "stage": "form",
+          "submitted": false,
+          "status": "not_sent",
+          "code": "noForm",
+          "confirmed": false
+        }
+      ]
+    },
+    {
+      "homepage": "https://www.billknightford.com/",
+      "inventory": "https://www.billknightford.com/searchnew.aspx",
+      "vehicle": "https://www.billknightford.com/new-Tulsa-2026-Ford-Bronco-Big+Bend-1FMDE7BH2TLA45647",
+      "vin": "1FMDE7BH2TLA45647",
+      "finishedAt": "2026-12-20T04:55:53.488Z",
+      "stage": "receipt",
+      "submitted": true,
+      "httpStatus": 401,
+      "status": "unconfirmed",
+      "code": "access",
+      "confirmed": false,
+      "contactFlag": true,
+      "earlierChecks": [
+        {
+          "finishedAt": "2026-12-20T04:53:51.054Z",
+          "stage": "send",
+          "submitted": false,
+          "status": "not_sent",
+          "code": "button",
+          "confirmed": false
+        }
+      ]
+    },
+    {
+      "homepage": "https://www.sarcoxieford.com/",
+      "inventory": "https://www.sarcoxieford.com/searchnew.aspx",
+      "vehicle": "https://www.sarcoxieford.com/new-Sarcoxie-2026-Ford-F+250SD-XL-1FT8W2BT3TEC33110",
+      "vin": "1FT8W2BT3TEC33110",
+      "finishedAt": "2026-12-20T04:56:31.606Z",
+      "stage": "receipt",
+      "submitted": true,
+      "status": "unconfirmed",
+      "code": "noReceipt",
+      "confirmed": false,
+      "contactFlag": false,
+      "earlierChecks": [
+        {
+          "finishedAt": "2026-12-20T04:54:14.708Z",
+          "stage": "detail",
+          "submitted": false,
+          "status": "not_sent",
+          "code": "timeout",
+          "confirmed": false
+        }
+      ]
+    },
+    {
+      "homepage": "https://www.hublerford.com/",
+      "inventory": "https://www.hublerford.com/searchnew.aspx",
+      "vehicle": "https://www.hublerford.com/new-Shelbyville-2026-Ford-Bronco+Sport-Big+Bend-3FMCR9BN9TRE27645",
+      "vin": "3FMCR9BN9TRE27645",
+      "finishedAt": "2026-12-20T04:50:46.836Z",
+      "stage": "receipt",
+      "submitted": true,
+      "httpStatus": 401,
+      "status": "unconfirmed",
+      "code": "access",
+      "confirmed": false,
+      "contactFlag": false,
+      "earlierChecks": []
+    },
+    {
+      "homepage": "https://www.davisfordsales.com/",
+      "inventory": "https://www.davisfordsales.com/searchnew.aspx",
+      "vehicle": "https://www.davisfordsales.com/new-Fulton-2026-Ford-Bronco+Sport-Big+Bend-3FMCR9BN4TRE26001",
+      "vin": "3FMCR9BN4TRE26001",
+      "finishedAt": "2026-12-20T04:50:54.806Z",
+      "stage": "receipt",
+      "submitted": true,
+      "httpStatus": 401,
+      "status": "unconfirmed",
+      "code": "access",
+      "confirmed": false,
+      "contactFlag": false,
+      "earlierChecks": []
+    }
+  ]
+}
