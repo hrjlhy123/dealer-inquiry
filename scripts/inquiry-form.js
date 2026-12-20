@@ -1,6 +1,8 @@
 import {failInquiry,messageFor} from './inquiry-input.js'
 import {profiles} from './inquiry-platforms.js'
 import {openFoxInquiry} from './inquiry-fox.js'
+import {priority} from './inquiry-ranking.js'
+import {createHash} from 'node:crypto'
 
 const fieldTypes=[
   // "Full Name" normalizes to "fullname" and otherwise matches "lname".
@@ -97,7 +99,7 @@ export async function dismissNotice(page){
 
 // Only visible sales forms on the selected detail page qualify. Do not
 // guess credit fields, check consent boxes or interact with challenges.
-async function findForm(page,profile,car) {
+async function findForm(page,profile,car,platform) {
   const roots=page.locator(['form,[role=form],dialog,[role=dialog],.modal-content,[data-lead-form],.lead-form',profile?.forms,priceDialog].filter(Boolean).join(','))
   const models=await roots.evaluateAll((nodes,{selector,priceDialog})=>{
     const visible=e=>e.checkVisibility({checkOpacity:true,checkVisibilityCSS:true}) &&
@@ -150,8 +152,12 @@ async function findForm(page,profile,car) {
       .sort((a,b)=>Number(interest.test(b.text))-Number(interest.test(a.text)) || Number(b.type==='submit')-Number(a.type==='submit'))[0]
     if(!send) continue
     if(!ask&&!textInquiry&&!interest.test(title+' '+send.text) && !kinds.has('message') && !/contact|lead|vehicle/i.test(title+' '+send.action)) continue
-    const score=(model.modal?24:0)+(model.preferred?8:0)+(interest.test(title)?8:0)+(interest.test(send.text)?6:0)+(kinds.has('message')?3:0)+(kinds.has('email')?2:0)-fields.length/100
-    candidates.push({...model,send,score})
+    const label=title+' '+send.text
+    const purpose=textInquiry?'text':model.priceDialog?'custom':
+      /question/i.test(label)?'question':/availability|available/i.test(label)?'availability':
+      /price|quote/i.test(label)?'price':'contact'
+    const score=priority(platform,purpose)*3+(model.modal?24:0)+(model.preferred?8:0)+(interest.test(title)?8:0)+(interest.test(send.text)?6:0)+(kinds.has('message')?3:0)+(kinds.has('email')?2:0)-fields.length/100
+    candidates.push({...model,send,score,purpose})
   }
   const selected=candidates.sort((a,b)=>b.score-a.score)[0]
   if(!selected)return null
@@ -160,6 +166,23 @@ async function findForm(page,profile,car) {
   const named=root.getByRole('button',{name:selected.send.text,exact:true})
   const button=await named.count()===1?named:root.locator('button,input[type=submit],input[type=button],[role=button]').nth(selected.send.i)
   return {...selected,root,button}
+}
+
+// Return only the form shape and whether the expected profile was present.
+// Field values, form tokens and the action URL stay out of the report.
+export async function describeStrategy(form,contact){
+  const data=await form.root.evaluate((root,c)=>{
+    const values=[...root.querySelectorAll('input')].filter(n=>n.offsetWidth&&!n.disabled&&
+      n.checkVisibility({checkOpacity:true,checkVisibilityCSS:true})).map(n=>n.value.trim().toLowerCase())
+    const has=s=>values.includes(s.toLowerCase())
+    const complete=(has(c.first+' '+c.last)||has(c.first)&&has(c.last))&&has(c.email)&&
+      values.some(v=>v.replace(/\D/g,'').replace(/^1(?=\d{10}$)/,'')===c.phone.replace(/\D/g,''))
+    return {complete,overlay:!!root.closest('.cy-test-slideout,.modal-slide,[role=dialog],dialog[open],.modal.show')}
+  },contact)
+  const shape=[form.fields.map(f=>[f.type,f.kind,f.required]),form.send.type,form.send.text,
+    form.send.action.split(/[?#]/)[0]]
+  return {purpose:form.purpose,route:form.opened||form.modal||data.overlay?'dialog':'inline',
+    complete:data.complete,signature:createHash('sha256').update(JSON.stringify(shape)).digest('hex').slice(0,20)}
 }
 
 async function findOpener(page,profile) {
@@ -196,8 +219,9 @@ export async function discoverForm(page,platform,car) {
   let opened=platform==='Fox Dealer' && await openFoxInquiry(page)
   for(let i=0;i<(profile?28:16);i++) {
     if(i===2||i===7)await dismissNotice(page)
-    const candidate=await findForm(page,profile,car)
+    const candidate=await findForm(page,profile,car,platform)
     if(candidate) {
+      candidate.opened=opened
       if(platform!=='Fox Dealer'||candidate.modal)return candidate
       // Fox Dealer can render an inactive slide-out at full size off screen.
       const clickable=await candidate.button.click({trial:true,timeout:650}).then(()=>true,()=>false)

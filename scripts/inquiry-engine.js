@@ -7,7 +7,8 @@ import {inquiryLedger} from './inquiry-ledger.js'
 import {alchemistDetail} from './inquiry-alchemist.js'
 import {withWidgetLinks} from './inquiry-widgets.js'
 import {identifyPlatform,profiles,rankInventoryLinks,publishedVehicles} from './inquiry-platforms.js'
-import {checkPage,discoverForm,fillForm,receipt,dismissNotice} from './inquiry-form.js'
+import {checkPage,describeStrategy,discoverForm,fillForm,receipt,dismissNotice} from './inquiry-form.js'
+import {assess,samePlan} from './inquiry-ranking.js'
 
 export async function launchInquiryBrowser() {
   for(const channel of ['chrome','msedge',undefined]) {
@@ -32,6 +33,14 @@ function inventories(doc,platform) {
 function candidates(doc,platform) {
   const score=item=>(item.vin?8:0)+(item.newEvidence?4:0)+(profiles[platform]?.detail.test(new URL(item.details).pathname)?2:0)+(item.trusted?1:0)
   return doc.items.filter(item=>!item.negative && (item.vin || item.stock || (item.year && item.title)))
+    .filter(item=>{
+      if(platform!=='Dealer Alchemist'||!doc.url)return true
+      const link=new URL(item.details)
+      // Year/model filter links are inventory searches, even when their
+      // label looks like a specific vehicle. Keep genuine VIN detail links.
+      return link.pathname!==new URL(doc.url).pathname ||
+        !!link.pathname.match(vinPattern) || link.searchParams.has('vin')
+    })
     .sort((a,b)=>score(b)-score(a))
 }
 function identify(detail,chosen,mode) {
@@ -72,7 +81,7 @@ export function sameVehiclePage(initial,current,car,form){
 export function inspectInquiry(website,options){
   return runInquiry({mode:'auto',website,confirmed:true},options,true)
 }
-async function runInquiry(payload,{browser,send,update=()=>{},receiptMs=25000,settleMs=900,allowContact=false,allowInquiryUpdates=false,ledger}={},inspection=false) {
+async function runInquiry(payload,{browser,send,update=()=>{},receiptMs=25000,settleMs=900,allowContact=false,allowInquiryUpdates=false,ledger,expected}={},inspection=false) {
   const job=parseInquiry(payload)
   const guard=networkGuard(job.website,job.contact,send,inspection)
   const {state}=guard
@@ -85,6 +94,7 @@ async function runInquiry(payload,{browser,send,update=()=>{},receiptMs=25000,se
     update({...result,status:'working'})
   }
   async function run(){
+    if(expected&&(!attempts||inspection||!assess(expected).eligible||expected.website!==job.website))failInquiry('planChanged')
     if(attempts && attempts.has(job.website))failInquiry('duplicate')
     step(job.mode==='auto'?'home':'detail')
     const engine=browser||(instance=await launchInquiryBrowser())
@@ -130,7 +140,7 @@ async function runInquiry(payload,{browser,send,update=()=>{},receiptMs=25000,se
         return kind==='detail' && result.platform==='Dealer Alchemist'?alchemistDetail(view):view
       }
       let doc=await snapshot()
-      const missing=(kind==='home'&&!inventories(doc).length)||(kind==='inventory'&&!candidates(doc).length)
+      const missing=(kind==='home'&&!inventories(doc).length)||(kind==='inventory'&&!candidates(doc,result.platform).length)
       if(missing && state.navigationOnly && kind==='inventory' && result.platform==='Dealer Alchemist'){
         const items=await publishedVehicles(doc.body,real,guard.readPublishedMap)
         if(items.length) {
@@ -209,6 +219,8 @@ async function runInquiry(payload,{browser,send,update=()=>{},receiptMs=25000,se
     }
     await guard.finishSetup()
     if(!sameVehiclePage(detail.url,page.url(),car,form))failInquiry('vehicle')
+    if(expected&&(expected.details!==result.details||expected.vehicle.vin!==car.vin||
+        expected.platform!==result.platform||expected.strategy.purpose!==form.purpose))failInquiry('planChanged')
     if(inspection){
       state.disconnected=true
       await context.setOffline(true)
@@ -223,14 +235,22 @@ async function runInquiry(payload,{browser,send,update=()=>{},receiptMs=25000,se
     const before=await checkPage(page)
     if(receipt(before)) failInquiry('priorReceipt')
     if(!sameVehiclePage(detail.url,page.url(),car,form))failInquiry('vehicle')
-    if(inspection){
+    if(inspection||expected){
       try { await button.click({trial:true,timeout:8500}) }
       catch(error){
         if(process.env.FIXTURE_TRACE==='1')console.warn(error.message.split('\n').filter(s=>s.includes('intercepts pointer events')).at(-1)?.slice(0,220))
         failInquiry('button')
       }
-      result.code='formFound'
-      return
+      result.strategy=await describeStrategy(form,job.contact)
+      if(inspection){
+        result.code='formFound'
+        return
+      }
+      if(!samePlan(expected,result)||!sameVehiclePage(detail.url,page.url(),car,form))failInquiry('planChanged')
+      // In ranked mode even a click with an uncertain outcome consumes
+      // this site's one attempt. Keep the transport's one-POST guard.
+      if(!attempts.claim(job.website))failInquiry('duplicate')
+      state.claim=()=>true
     }
     step('send')
     state.armed=true
@@ -250,6 +270,10 @@ async function runInquiry(payload,{browser,send,update=()=>{},receiptMs=25000,se
         result.status='confirmed'
         result.confirmed=true
         result.code=evidence
+        // Keep just the acknowledgment phrase, never the surrounding page
+        // which may repeat the user's name or other contact information.
+        const excerpt=text.replace(/\s+/g,' ').match(/\b(?:thank you for (?:your (?:request|inquiry|message|submission)|contacting us)|(?:we(?:'ve|’ve| have)?|we have) (?:successfully )?received your (?:inquiry|request|information|message|form)|your (?:request|inquiry|form|message) (?:has been |was )?(?:received|submitted|sent))/i)
+        if(excerpt)result.receiptText=excerpt[0]
         return
       }
       if(state.response>=400)failInquiry('rejected')
